@@ -76,6 +76,18 @@
       "created_at": "2026-12-11T17:27:07.509Z",
       "sender": "macOS",
       "is_cancelled": false
+    },
+    {
+      "id": "e3499647-c8d0-4b88-9c8e-99857f151a2e",
+      "role": "user",
+      "content": "Cập nhật toàn bộ thành components v2 discord python: https://discordpy.readthedocs.io/en/latest/interactions/api.html và xoá bỏ các tệp test đi",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-11T17:40:08.401Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
