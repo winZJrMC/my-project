@@ -1,4 +1,4 @@
-"""Fun plugin event listeners (e.g., reaction tracking for polls)."""
+"""Fun plugin event listeners."""
 
 from __future__ import annotations
 
@@ -11,25 +11,20 @@ logger = logging.getLogger(__name__)
 
 
 class FunEvents(commands.Cog, name="Sự kiện giải trí"):
-    """Handles events related to interactive and fun commands."""
+    """Handles events related to interactive and fun Components v2 features."""
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
     @commands.Cog.listener()
-    async def on_raw_reaction_add(
-        self,
-        payload: discord.RawReactionActionEvent,
-    ) -> None:
-        """Track user reactions while ignoring the bot's own reactions."""
-        if self.bot.user is not None and payload.user_id == self.bot.user.id:
-            return
-        logger.debug(
-            "[Fun] User %s reacted %s on message %s.",
-            payload.user_id,
-            payload.emoji,
-            payload.message_id,
-        )
+    async def on_interaction(self, interaction: discord.Interaction) -> None:
+        """Log component interactions routed through fun plugin views."""
+        if interaction.type is discord.InteractionType.component:
+            logger.debug(
+                "[Fun] Component interaction from %s (ID: %s).",
+                interaction.user,
+                interaction.user.id,
+            )
 
 
 async def setup(bot: commands.Bot) -> None:

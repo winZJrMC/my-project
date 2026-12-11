@@ -1,17 +1,48 @@
-"""Server moderation slash commands with permission and hierarchy guards."""
+"""Server moderation slash commands built with Components v2."""
 
 from __future__ import annotations
 
 from datetime import timedelta
 
 import discord
-from discord import app_commands
+from discord import app_commands, ui
 from discord.ext import commands
+
+from hanny.ui import send_notice, send_v2
 
 from .events import setup as setup_events
 
 MAX_CLEAR_MESSAGES = 100
 MAX_TIMEOUT_MINUTES = 40320  # Discord API limit: 28 days
+
+
+def _build_moderation_view(
+    *,
+    title: str,
+    summary: str,
+    member: discord.Member,
+    moderator: discord.abc.User,
+    reason: str,
+    accent_colour: discord.Colour,
+) -> ui.LayoutView:
+    """Build a Components v2 moderation report card with target thumbnail."""
+    view = ui.LayoutView(timeout=180.0)
+    view.add_item(
+        ui.Container(
+            ui.Section(
+                ui.TextDisplay(f"### {title}"),
+                ui.TextDisplay(summary),
+                accessory=ui.Thumbnail(
+                    member.display_avatar.url,
+                    description=f"Avatar của {member.display_name}",
+                ),
+            ),
+            ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
+            ui.TextDisplay(f"**Lý do:** {reason}\n**Thực hiện bởi:** {moderator.mention}"),
+            accent_colour=accent_colour,
+        )
+    )
+    return view
 
 
 class ModerationCog(commands.Cog, name="Quản trị"):
@@ -53,16 +84,22 @@ class ModerationCog(commands.Cog, name="Quản trị"):
         """Purge up to 100 recent messages from the current text channel."""
         channel = interaction.channel
         if not isinstance(channel, discord.TextChannel):
-            await interaction.response.send_message(
+            await send_notice(
+                interaction,
                 "Lệnh này chỉ hỗ trợ trong kênh văn bản thông thường.",
+                title="Không hợp lệ",
+                accent_colour=discord.Colour.red(),
                 ephemeral=True,
             )
             return
 
         await interaction.response.defer(ephemeral=True)
         deleted = await channel.purge(limit=amount)
-        await interaction.followup.send(
-            f"Đã xoá **{len(deleted)}** tin nhắn.",
+        await send_notice(
+            interaction,
+            f"Đã xoá **{len(deleted)}** tin nhắn trong {channel.mention}.",
+            title="🧹 Dọn tin nhắn",
+            accent_colour=discord.Colour.green(),
             ephemeral=True,
         )
 
@@ -85,14 +122,25 @@ class ModerationCog(commands.Cog, name="Quản trị"):
         """Apply a Discord timeout to a guild member."""
         error = self._validate_target(interaction, member)
         if error is not None:
-            await interaction.response.send_message(error, ephemeral=True)
+            await send_notice(
+                interaction,
+                error,
+                title="Không thể timeout",
+                accent_colour=discord.Colour.red(),
+                ephemeral=True,
+            )
             return
 
-        duration = timedelta(minutes=minutes)
-        await member.timeout(duration, reason=reason)
-        await interaction.response.send_message(
-            f"🔇 Đã timeout {member.mention} trong **{minutes} phút**. Lý do: {reason}"
+        await member.timeout(timedelta(minutes=minutes), reason=reason)
+        view = _build_moderation_view(
+            title="🔇 Đã Timeout Thành Viên",
+            summary=f"**Thành viên:** {member.mention} (`{member.id}`)\n**Thời lượng:** **{minutes} phút**",
+            member=member,
+            moderator=interaction.user,
+            reason=reason,
+            accent_colour=discord.Colour.orange(),
         )
+        await send_v2(interaction, view)
 
     @app_commands.command(name="kick", description="Đuổi một thành viên khỏi server.")
     @app_commands.describe(member="Thành viên cần kick", reason="Lý do kick")
@@ -108,13 +156,25 @@ class ModerationCog(commands.Cog, name="Quản trị"):
         """Kick a member from the server after hierarchy validation."""
         error = self._validate_target(interaction, member)
         if error is not None:
-            await interaction.response.send_message(error, ephemeral=True)
+            await send_notice(
+                interaction,
+                error,
+                title="Không thể kick",
+                accent_colour=discord.Colour.red(),
+                ephemeral=True,
+            )
             return
 
         await member.kick(reason=reason)
-        await interaction.response.send_message(
-            f"👢 Đã kick **{member}** khỏi server. Lý do: {reason}"
+        view = _build_moderation_view(
+            title="👢 Đã Kick Thành Viên",
+            summary=f"**Thành viên:** **{member}** (`{member.id}`)",
+            member=member,
+            moderator=interaction.user,
+            reason=reason,
+            accent_colour=discord.Colour.red(),
         )
+        await send_v2(interaction, view)
 
     @app_commands.command(name="ban", description="Cấm một thành viên khỏi server.")
     @app_commands.describe(member="Thành viên cần ban", reason="Lý do ban")
@@ -130,13 +190,25 @@ class ModerationCog(commands.Cog, name="Quản trị"):
         """Ban a member from the server after hierarchy validation."""
         error = self._validate_target(interaction, member)
         if error is not None:
-            await interaction.response.send_message(error, ephemeral=True)
+            await send_notice(
+                interaction,
+                error,
+                title="Không thể ban",
+                accent_colour=discord.Colour.red(),
+                ephemeral=True,
+            )
             return
 
         await member.ban(reason=reason)
-        await interaction.response.send_message(
-            f"🔨 Đã ban **{member}** khỏi server. Lý do: {reason}"
+        view = _build_moderation_view(
+            title="🔨 Đã Ban Thành Viên",
+            summary=f"**Thành viên:** **{member}** (`{member.id}`)",
+            member=member,
+            moderator=interaction.user,
+            reason=reason,
+            accent_colour=discord.Colour.dark_red(),
         )
+        await send_v2(interaction, view)
 
 
 async def setup(bot: commands.Bot) -> None:
