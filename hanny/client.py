@@ -10,6 +10,7 @@ from discord.ext import commands
 
 from hanny.config import BotConfig
 from hanny.plugin import discover_plugin_extensions
+from hanny.ui import build_notice_view, reply_v2, send_notice
 
 logger = logging.getLogger(__name__)
 
@@ -74,37 +75,44 @@ class DiscordBot(commands.Bot):
         ctx: commands.Context[DiscordBot],
         error: commands.CommandError,
     ) -> None:
-        """Handle prefix command errors cleanly without noisy tracebacks."""
+        """Handle prefix command errors cleanly using Components v2 layouts."""
         if isinstance(error, commands.CommandNotFound):
             return
         if isinstance(error, commands.MissingPermissions):
-            await ctx.reply("Bạn không có quyền sử dụng lệnh này.", delete_after=10)
-            return
-        if isinstance(error, commands.BotMissingPermissions):
-            await ctx.reply("Bot thiếu quyền để thực hiện lệnh này.", delete_after=10)
-            return
-        if isinstance(error, commands.UserInputError):
-            await ctx.reply(f"Tham số không hợp lệ: {error}", delete_after=10)
-            return
+            message = "Bạn không có quyền sử dụng lệnh này."
+        elif isinstance(error, commands.BotMissingPermissions):
+            message = "Bot thiếu quyền để thực hiện lệnh này."
+        elif isinstance(error, commands.UserInputError):
+            message = f"Tham số không hợp lệ: {error}"
+        else:
+            logger.exception("Lỗi ở prefix command %s: %s", ctx.command, error)
+            message = "Đã xảy ra lỗi khi xử lý lệnh."
 
-        logger.exception("Lỗi ở prefix command %s: %s", ctx.command, error)
-        await ctx.reply("Đã xảy ra lỗi khi xử lý lệnh.", delete_after=10)
+        view = build_notice_view(
+            message,
+            title="Không thể thực hiện lệnh",
+            accent_colour=discord.Colour.red(),
+        )
+        await reply_v2(ctx, view, delete_after=10)
 
     async def on_app_command_error(
         self,
         interaction: discord.Interaction,
         error: app_commands.AppCommandError,
     ) -> None:
-        """Handle slash command errors consistently."""
+        """Handle slash command errors consistently using Components v2 layouts."""
         message = self._format_app_error(error)
         if message is None:
             logger.exception("Lỗi không mong muốn ở slash command: %s", error)
             message = "Đã xảy ra lỗi nội bộ khi thực hiện lệnh."
 
-        if interaction.response.is_done():
-            await interaction.followup.send(message, ephemeral=True)
-        else:
-            await interaction.response.send_message(message, ephemeral=True)
+        await send_notice(
+            interaction,
+            message,
+            title="Lỗi thực thi lệnh",
+            accent_colour=discord.Colour.red(),
+            ephemeral=True,
+        )
 
     @staticmethod
     def _format_app_error(error: app_commands.AppCommandError) -> str | None:

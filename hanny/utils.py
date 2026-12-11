@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import re
 from dataclasses import dataclass
+from typing import Mapping
 
 _DICE_PATTERN = re.compile(r"^\s*(\d*)[dD](\d+)\s*$")
 
@@ -86,8 +87,25 @@ def parse_poll_options(raw_options: str) -> list[str]:
     return options
 
 
-def format_poll_lines(options: list[str]) -> str:
-    """Format poll options with corresponding number emoji prefixes."""
-    return "\n".join(
-        f"{POLL_NUMBER_EMOJIS[idx]} {option}" for idx, option in enumerate(options)
-    )
+def format_poll_results(
+    options: list[str],
+    votes_by_user: Mapping[int, int] | None = None,
+) -> str:
+    """Format poll options with live vote counts and percentage bars."""
+    counts = [0] * len(options)
+    if votes_by_user:
+        for choice_idx in votes_by_user.values():
+            if 0 <= choice_idx < len(options):
+                counts[choice_idx] += 1
+
+    total_votes = sum(counts)
+    lines: list[str] = []
+    for idx, option in enumerate(options):
+        count = counts[idx]
+        percent = round((count / total_votes) * 100) if total_votes else 0
+        filled = round((count / total_votes) * 10) if total_votes else 0
+        bar = "█" * filled + "░" * (10 - filled)
+        lines.append(
+            f"{POLL_NUMBER_EMOJIS[idx]} **{option}**\n`{bar}` **{count}** phiếu ({percent}%)"
+        )
+    return "\n".join(lines)
