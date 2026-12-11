@@ -6,20 +6,28 @@ Bot Discord viết bằng Python sử dụng thư viện `discord.py` 2.x, hỗ 
 
 ```text
 .
-├── bot/
+├── hanny/
 │   ├── __init__.py
-│   ├── client.py           # Khởi tạo DiscordBot, tự động tải cogs, sync slash command
+│   ├── hanny.py            # Tệp khởi chạy chính của bot
+│   ├── client.py           # Khởi tạo DiscordBot, tự động tải plugin, sync slash command
 │   ├── config.py           # Đọc và kiểm tra cấu hình từ biến môi trường
 │   ├── utils.py            # Các hàm tiện ích thuần Python (dice, poll, choice)
-│   └── cogs/
-│       ├── general.py      # /ping, /help, /avatar, /userinfo, /serverinfo
-│       ├── fun.py          # /roll, /choose, /poll
-│       └── moderation.py   # /clear, /timeout, /kick, /ban
+│   └── plugin/
+│       ├── __init__.py     # Tự động phát hiện các plugin hợp lệ
+│       ├── general/
+│       │   ├── __init__.py # Lệnh chung: /ping, /help, /avatar, /userinfo, /serverinfo
+│       │   └── events.py   # Sự kiện của plugin general
+│       ├── fun/
+│       │   ├── __init__.py # Lệnh giải trí: /roll, /choose, /poll
+│       │   └── events.py   # Sự kiện của plugin fun
+│       └── moderator/
+│           ├── __init__.py # Lệnh quản trị: /clear, /timeout, /kick, /ban
+│           └── events.py   # Sự kiện của moderator (ban, unban, remove, timeout, delete)
 ├── tests/
 │   ├── test_config.py
+│   ├── test_plugins.py
 │   └── test_utils.py
 ├── .env.example
-├── main.py
 └── requirements.txt
 ```
 
@@ -67,8 +75,9 @@ Bot Discord viết bằng Python sử dụng thư viện `discord.py` 2.x, hỗ 
 
 5. **Chạy bot:**
    ```bash
-   python3 main.py
+   python3 hanny/hanny.py
    ```
+   (Hoặc chạy dưới dạng module: `python3 -m hanny.hanny`)
 
 ## Chạy unit test
 

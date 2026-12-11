@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from bot.config import BotConfig, load_config
+from hanny.config import BotConfig, load_config
 
 
 class LoadConfigTests(unittest.TestCase):

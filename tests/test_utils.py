@@ -1,11 +1,11 @@
-"""Unit tests for pure helper utilities in bot.utils."""
+"""Unit tests for pure helper utilities in hanny.utils."""
 
 from __future__ import annotations
 
 import random
 import unittest
 
-from bot.utils import (
+from hanny.utils import (
     format_poll_lines,
     parse_and_roll_dice,
     parse_poll_options,
