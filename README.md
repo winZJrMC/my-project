@@ -1,6 +1,6 @@
-# Discord Bot Python (`discord.py` 2.x)
+# Discord Bot Python (`discord.py` 2.6+ Components v2)
 
-Bot Discord viết bằng Python sử dụng thư viện `discord.py` 2.x, hỗ trợ **Slash Commands (`/`)**, **Cogs** theo module, cấu hình qua `.env` và kiểm tra quyền hạn rõ ràng.
+Bot Discord viết bằng Python sử dụng **Components v2** của `discord.py` (`LayoutView`, `Container`, `TextDisplay`, `Section`, `Thumbnail`, `Separator`, `MediaGallery`, `ActionRow`), hỗ trợ **Slash Commands (`/`)**, **Plugin** theo module, cấu hình qua `.env` và kiểm tra quyền hạn rõ ràng.
 
 ## Cấu trúc thư mục
 
@@ -11,6 +11,7 @@ Bot Discord viết bằng Python sử dụng thư viện `discord.py` 2.x, hỗ 
 │   ├── hanny.py            # Tệp khởi chạy chính của bot
 │   ├── client.py           # Khởi tạo DiscordBot, tự động tải plugin, sync slash command
 │   ├── config.py           # Đọc và kiểm tra cấu hình từ biến môi trường
+│   ├── ui.py               # Helper dựng giao diện Components v2 (LayoutView, Container)
 │   ├── utils.py            # Các hàm tiện ích thuần Python (dice, poll, choice)
 │   └── plugin/
 │       ├── __init__.py     # Tự động phát hiện các plugin hợp lệ
@@ -18,32 +19,28 @@ Bot Discord viết bằng Python sử dụng thư viện `discord.py` 2.x, hỗ 
 │       │   ├── __init__.py # Lệnh chung: /ping, /help, /avatar, /userinfo, /serverinfo
 │       │   └── events.py   # Sự kiện của plugin general
 │       ├── fun/
-│       │   ├── __init__.py # Lệnh giải trí: /roll, /choose, /poll
+│       │   ├── __init__.py # Lệnh giải trí: /roll, /choose, /poll (interactive v2)
 │       │   └── events.py   # Sự kiện của plugin fun
 │       └── moderator/
 │           ├── __init__.py # Lệnh quản trị: /clear, /timeout, /kick, /ban
 │           └── events.py   # Sự kiện của moderator (ban, unban, remove, timeout, delete)
-├── tests/
-│   ├── test_config.py
-│   ├── test_plugins.py
-│   └── test_utils.py
 ├── .env.example
 └── requirements.txt
 ```
 
-## Tính năng & Lệnh
+## Tính năng & Lệnh (Components v2)
 
 ### Chung (`GeneralCog`)
 - `/ping` (hoặc `!ping`): Kiểm tra độ trễ WebSocket của bot.
-- `/help`: Hiển thị danh sách tất cả slash command.
-- `/avatar [member]`: Xem avatar độ phân giải gốc của thành viên.
-- `/userinfo [member]`: Xem thông tin tài khoản, ngày tạo, ngày vào server và roles.
+- `/help`: Hiển thị danh sách tất cả slash command trong thẻ `Container`.
+- `/avatar [member]`: Xem avatar qua `MediaGallery` kèm nút link mở ảnh gốc.
+- `/userinfo [member]`: Xem thông tin tài khoản, ngày tạo, ngày vào server và roles với `Section` + `Thumbnail`.
 - `/serverinfo`: Xem thông tin tổng quan của server.
 
 ### Giải trí (`FunCog`)
-- `/roll [dice]`: Tung xúc xắc dạng `NdM` (ví dụ `1d6`, `2d20`, `d12`).
-- `/choose <options>`: Chọn ngẫu nhiên một phương án trong danh sách cách nhau bởi dấu `,`.
-- `/poll <question> <options>`: Tạo bình chọn tối đa 10 lựa chọn kèm reaction `1️⃣`–`🔟`.
+- `/roll [dice]`: Tung xúc xắc dạng `NdM` (ví dụ `1d6`, `2d20`, `d12`) kèm nút **Tung lại**.
+- `/choose <options>`: Chọn ngẫu nhiên một phương án trong danh sách cách nhau bởi dấu `,` kèm nút **Chọn lại**.
+- `/poll <question> <options>`: Tạo bình chọn tối đa 10 lựa chọn bằng nút bấm Components v2 cập nhật kết quả trực tiếp.
 
 ### Quản trị (`ModerationCog`)
 - `/clear <amount>`: Xoá 1–100 tin nhắn gần nhất trong kênh (cần quyền `Manage Messages`).
@@ -53,7 +50,7 @@ Bot Discord viết bằng Python sử dụng thư viện `discord.py` 2.x, hỗ 
 
 ## Hướng dẫn cài đặt và chạy
 
-1. **Yêu cầu:** Python 3.10 trở lên.
+1. **Yêu cầu:** Python 3.10 trở lên và `discord.py>=2.6.0`.
 2. **Tạo bot trên Discord Developer Portal:**
    - Truy cập [Discord Developer Portal](https://discord.com/developers/applications) và tạo Application mới.
    - Vào mục **Bot** → lấy **Token**.
@@ -78,9 +75,3 @@ Bot Discord viết bằng Python sử dụng thư viện `discord.py` 2.x, hỗ 
    python3 hanny/hanny.py
    ```
    (Hoặc chạy dưới dạng module: `python3 -m hanny.hanny`)
-
-## Chạy unit test
-
-```bash
-python3 -m unittest discover -s tests -v
-```
